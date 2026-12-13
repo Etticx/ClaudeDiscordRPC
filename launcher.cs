@@ -8,7 +8,8 @@ class Launcher {
   static void Main() {
     string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
     Process.Start(new ProcessStartInfo {
-      FileName = "powershell.exe",
+      // Full path, so a planted powershell.exe next to this exe is never run.
+      FileName = Path.Combine(System.Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
       Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + Path.Combine(dir, "tray.ps1") + "\"",
       WorkingDirectory = dir,
       UseShellExecute = false,
