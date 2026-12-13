@@ -4,3 +4,6 @@ node_modules/
 state.json
 display.txt
 daemon.pid
+# artwork: bring your own, see README
+claude.gif
+claude.ico
