@@ -1,0 +1,6 @@
+node_modules/
+*.exe
+# written while running
+state.json
+display.txt
+daemon.pid
