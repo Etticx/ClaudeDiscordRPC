@@ -33,6 +33,7 @@ The last session stays on Discord until you quit the app.
 
 The hook reads your Claude Code transcript on your own PC to get the model and token count. Prompts are not saved or sent.
 Discord gets the folder code, model, prompt count, token count and start time.
+Folder codes are keyed with `secret.txt`, made on first use. Keep it private: without it nobody can check a guessed path against your code.
 
 ## Tests
 

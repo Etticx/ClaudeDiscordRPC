@@ -1,11 +1,12 @@
 const assert = require('assert');
 const { prettyModel, summarize, maskFolder } = require('./hook');
 
-const m = maskFolder('D:/Projects/MyProject');
+const m = maskFolder('D:/Projects/MyProject', 'k1');
 assert.match(m, /^[0-9a-f]{6}-[0-9a-f]{3}$/);
 assert.ok(!m.includes('MyProj'));
-assert.strictEqual(maskFolder('d:\\projects\\myproject'), m); // same folder, any spelling -> same code
-assert.notStrictEqual(maskFolder('D:/Projects/OtherProject'), m);
+assert.strictEqual(maskFolder('d:\\projects\\myproject', 'k1'), m); // same folder, any spelling -> same code
+assert.notStrictEqual(maskFolder('D:/Projects/OtherProject', 'k1'), m);
+assert.notStrictEqual(maskFolder('D:/Projects/MyProject', 'k2'), m); // another PC's secret -> another code
 
 assert.strictEqual(prettyModel('claude-opus-5-5'), 'Opus 5.5');
 assert.strictEqual(prettyModel('claude-sonnet-5-5-20261001'), 'Sonnet 5.5');
@@ -32,6 +33,8 @@ const run = (mode, id) => {
 run('start', 'A');
 const before = run('working', 'A');
 assert.deepStrictEqual(run('end', 'A'), before); // ending keeps the last session
+assert.match(fs.readFileSync(path.join(dir, 'secret.txt'), 'utf8'), /^[0-9a-f]{64}$/);
+assert.strictEqual(run('idle', 'A').folder, before.folder); // secret is reused, so the code is stable
 const resumed = run('start', 'A');
 assert.deepStrictEqual([resumed.startedAt, resumed.prompts], [before.startedAt, 1]); // resuming keeps timer and count
 assert.strictEqual(run('start', 'B').prompts, 0); // a different session starts over

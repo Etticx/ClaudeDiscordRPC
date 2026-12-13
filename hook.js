@@ -2,12 +2,21 @@
 // Writes state.json; the tray app's rpc.js turns it into the Discord status.
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const STATE = path.join(__dirname, 'state.json');
 
+// Made once, on first use; 'wx' never overwrites an existing one.
+function secret() {
+  const file = path.join(__dirname, 'secret.txt');
+  try { fs.writeFileSync(file, crypto.randomBytes(32).toString('hex'), { flag: 'wx' }); } catch {}
+  return fs.readFileSync(file, 'utf8');
+}
+
 // Hide the real project name: same folder always gives the same code, e.g. "4be9a1-0c7".
-function maskFolder(dir) {
-  const h = require('crypto').createHash('sha256').update(path.resolve(dir).toLowerCase()).digest('hex');
+// Keyed with a secret that stays on this PC, so nobody can confirm a guessed path.
+function maskFolder(dir, key = secret()) {
+  const h = crypto.createHmac('sha256', key).update(path.resolve(dir).toLowerCase()).digest('hex');
   return h.slice(0, 6) + '-' + h.slice(6, 9);
 }
 

@@ -4,6 +4,8 @@ node_modules/
 state.json
 display.txt
 daemon.pid
+# makes folder codes unguessable: never share
+secret.txt
 # artwork: bring your own, see README
 claude.gif
 claude.ico
