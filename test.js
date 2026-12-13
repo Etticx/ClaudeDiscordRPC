@@ -20,4 +20,20 @@ const t = [
   line('b', 'claude-opus-5-5', { input_tokens: 1, output_tokens: 2, cache_read_input_tokens: 100, cache_creation_input_tokens: 3 }),
 ].join('\n');
 assert.deepStrictEqual(summarize(t), { model: 'claude-opus-5-5', tokens: 121 });
+
+// Run a copy of the hook in a temp folder so the real state.json is not touched.
+const fs = require('fs'), path = require('path');
+const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rpc-test-'));
+fs.copyFileSync(path.join(__dirname, 'hook.js'), path.join(dir, 'hook.js'));
+const run = (mode, id) => {
+  require('child_process').execFileSync(process.execPath, [path.join(dir, 'hook.js'), mode], { input: JSON.stringify({ session_id: id, cwd: dir }) });
+  return JSON.parse(fs.readFileSync(path.join(dir, 'state.json'), 'utf8'));
+};
+run('start', 'A');
+const before = run('working', 'A');
+assert.deepStrictEqual(run('end', 'A'), before); // ending keeps the last session
+const resumed = run('start', 'A');
+assert.deepStrictEqual([resumed.startedAt, resumed.prompts], [before.startedAt, 1]); // resuming keeps timer and count
+assert.strictEqual(run('start', 'B').prompts, 0); // a different session starts over
+fs.rmSync(dir, { recursive: true });
 console.log('ok');

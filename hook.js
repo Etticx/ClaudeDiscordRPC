@@ -38,10 +38,11 @@ function summarize(jsonl) {
 }
 
 function main(mode, input) {
+  if (mode === 'end') return; // the desktop app ends quiet sessions by itself: keep showing the last one
   let prev = {};
   try { prev = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch {}
   // shortcut: one shared state file, so with several Claude sessions open the last one to fire wins.
-  const fresh = mode === 'start' || prev.sessionId !== input.session_id;
+  const fresh = prev.sessionId !== input.session_id; // a resumed session keeps its timer and prompt count
   const state = {
     mode,
     sessionId: input.session_id,
