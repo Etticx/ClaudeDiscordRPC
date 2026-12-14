@@ -5,7 +5,7 @@ The project folder appears as a short code, not its real name.
 
 An unofficial hobby project, not affiliated with Anthropic or Discord.
 
-## Setup
+## Setup follow
 
 You need Node.js and the Discord desktop app.
 
